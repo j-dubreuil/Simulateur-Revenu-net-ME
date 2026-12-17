@@ -8,6 +8,10 @@
   :root {
     font-family: Inter, system-ui, sans-serif;
     color: #0f172a;
+    /* Partagées par les cadres, la barre et sa légende. */
+    --net: #059669;
+    --cotis: #dc2626;
+    --tva: #b45309;
   }
   * { box-sizing: border-box; }
   body {
@@ -69,13 +73,13 @@
   .stat .val { font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; }
   .stat .lbl { font-size: .72rem; color: #475569; margin-top: 3px; line-height: 1.35; }
   .stat.green { background: #ecfdf5; border-color: #a7f3d0; }
-  .stat.green .val { color: #059669; }
+  .stat.green .val { color: var(--net); }
   .stat.blue { background: #eff6ff; border-color: #bfdbfe; }
   .stat.blue .val { color: #1d4ed8; }
   .stat.red { background: #fef2f2; border-color: #fecaca; }
-  .stat.red .val { color: #dc2626; }
+  .stat.red .val { color: var(--cotis); }
   .stat.amber { background: #fffbeb; border-color: #fde68a; }
-  .stat.amber .val { color: #b45309; }
+  .stat.amber .val { color: var(--tva); }
 
   .sr-only {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -84,11 +88,12 @@
 
   .bar-wrap { margin-top: 18px; }
   .bar {
-    display: flex; height: 14px; border-radius: 7px; overflow: hidden; font-size: 0;
+    display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; font-size: 0;
   }
-  .bar .net { background: #10b981; }
-  .bar .cotis { background: #f43f5e; }
-  .bar .tva { background: #94a3b8; }
+  .bar [style="width:0%"] { display: none; }
+  .bar .net { background: var(--net); }
+  .bar .cotis { background: var(--cotis); }
+  .bar .tva { background: var(--tva); }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
   .legend span { font-size: .72rem; color: #475569; display: flex; align-items: center; gap: 5px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -198,9 +203,9 @@
     <div class="bar-wrap">
       <div class="bar" id="bar"></div>
       <div class="legend">
-        <span><i class="dot" style="background:#10b981"></i>Revenu net</span>
-        <span><i class="dot" style="background:#f43f5e"></i>Cotisations</span>
-        <span><i class="dot" style="background:#94a3b8"></i>TVA à reverser</span>
+        <span><i class="dot" style="background:var(--net)"></i>Revenu net</span>
+        <span><i class="dot" style="background:var(--cotis)"></i>Cotisations</span>
+        <span><i class="dot" style="background:var(--tva)"></i>TVA à reverser</span>
       </div>
     </div>
     <div class="yearly" id="yearly"></div>
