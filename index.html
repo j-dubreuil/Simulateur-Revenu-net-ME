@@ -9,9 +9,9 @@
     font-family: Inter, system-ui, sans-serif;
     color: #0f172a;
     /* Partagées par les cadres, la barre et sa légende. */
-    --net: #059669;
-    --cotis: #dc2626;
-    --tva: #b45309;
+    --net-fond: #ecfdf5;   --net-bord: #a7f3d0;
+    --cotis-fond: #fef2f2; --cotis-bord: #fecaca;
+    --tva-fond: #fffbeb;   --tva-bord: #fde68a;
   }
   * { box-sizing: border-box; }
   body {
@@ -72,14 +72,14 @@
   }
   .stat .val { font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; }
   .stat .lbl { font-size: .72rem; color: #475569; margin-top: 3px; line-height: 1.35; }
-  .stat.green { background: #ecfdf5; border-color: #a7f3d0; }
-  .stat.green .val { color: var(--net); }
+  .stat.green { background: var(--net-fond); border-color: var(--net-bord); }
+  .stat.green .val { color: #059669; }
   .stat.blue { background: #eff6ff; border-color: #bfdbfe; }
   .stat.blue .val { color: #1d4ed8; }
-  .stat.red { background: #fef2f2; border-color: #fecaca; }
-  .stat.red .val { color: var(--cotis); }
-  .stat.amber { background: #fffbeb; border-color: #fde68a; }
-  .stat.amber .val { color: var(--tva); }
+  .stat.red { background: var(--cotis-fond); border-color: var(--cotis-bord); }
+  .stat.red .val { color: #dc2626; }
+  .stat.amber { background: var(--tva-fond); border-color: var(--tva-bord); }
+  .stat.amber .val { color: #b45309; }
 
   .sr-only {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -88,15 +88,18 @@
 
   .bar-wrap { margin-top: 18px; }
   .bar {
-    display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; font-size: 0;
+    display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; font-size: 0;
   }
+  .bar div { border-width: 1px; border-style: solid; }
+  .bar div:first-child { border-radius: 9px 0 0 9px; }
+  .bar div:last-child { border-radius: 0 9px 9px 0; }
   .bar [style="width:0%"] { display: none; }
-  .bar .net { background: var(--net); }
-  .bar .cotis { background: var(--cotis); }
-  .bar .tva { background: var(--tva); }
+  .net { background: var(--net-fond); border-color: var(--net-bord); }
+  .cotis { background: var(--cotis-fond); border-color: var(--cotis-bord); }
+  .tva { background: var(--tva-fond); border-color: var(--tva-bord); }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
   .legend span { font-size: .72rem; color: #475569; display: flex; align-items: center; gap: 5px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot { width: 12px; height: 12px; border-width: 1px; border-style: solid; border-radius: 50%; display: inline-block; }
 
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
   .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
@@ -203,9 +206,9 @@
     <div class="bar-wrap">
       <div class="bar" id="bar"></div>
       <div class="legend">
-        <span><i class="dot" style="background:var(--net)"></i>Revenu net</span>
-        <span><i class="dot" style="background:var(--cotis)"></i>Cotisations</span>
-        <span><i class="dot" style="background:var(--tva)"></i>TVA à reverser</span>
+        <span><i class="dot net"></i>Revenu net</span>
+        <span><i class="dot cotis"></i>Cotisations</span>
+        <span><i class="dot tva"></i>TVA à reverser</span>
       </div>
     </div>
     <div class="yearly" id="yearly"></div>
