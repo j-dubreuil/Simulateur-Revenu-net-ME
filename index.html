@@ -8,7 +8,7 @@
   :root {
     font-family: Inter, system-ui, sans-serif;
     color: #0f172a;
-    /* Partagées par les cadres, la barre et sa légende. */
+    /* Fond et contour des cadres ; la barre et sa légende reprennent le contour. */
     --net-fond: #ecfdf5;   --net-bord: #a7f3d0;
     --cotis-fond: #fef2f2; --cotis-bord: #fecaca;
     --tva-fond: #fffbeb;   --tva-bord: #fde68a;
@@ -90,16 +90,13 @@
   .bar {
     display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; font-size: 0;
   }
-  .bar div { border-width: 1px; border-style: solid; }
-  .bar div:first-child { border-radius: 9px 0 0 9px; }
-  .bar div:last-child { border-radius: 0 9px 9px 0; }
   .bar [style="width:0%"] { display: none; }
-  .net { background: var(--net-fond); border-color: var(--net-bord); }
-  .cotis { background: var(--cotis-fond); border-color: var(--cotis-bord); }
-  .tva { background: var(--tva-fond); border-color: var(--tva-bord); }
+  .net { background: var(--net-bord); }
+  .cotis { background: var(--cotis-bord); }
+  .tva { background: var(--tva-bord); }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
   .legend span { font-size: .72rem; color: #475569; display: flex; align-items: center; gap: 5px; }
-  .dot { width: 12px; height: 12px; border-width: 1px; border-style: solid; border-radius: 50%; display: inline-block; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
   .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
