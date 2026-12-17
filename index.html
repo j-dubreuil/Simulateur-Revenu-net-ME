@@ -96,7 +96,6 @@
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
   .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
   .yearly b { white-space: nowrap; }
-  .yearly .comparaison { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e2e8f0; color: #475569; }
   .bascule {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     margin: 0; font-size: .95rem; cursor: pointer;
@@ -406,8 +405,7 @@
     $('impot-detail').innerHTML = `
       ${base}
       <div><span>Impôt annuel ${avecVL ? 'avec' : 'sans'} versement libératoire</span><b>${fmt(Math.round(impot))} €</b></div>
-      <div><span>Revenu net annuel après impôt</span><b>${fmt(annee.net - Math.round(impot))} €</b></div>
-      <div class="comparaison"><span>Pour comparer : impôt annuel si vous ${avecVL ? 'désactivez' : 'activez'} le versement libératoire</span><b>${fmt(Math.round(avecVL ? sans : avec))} €</b></div>`;
+      <div><span>Revenu net annuel après impôt</span><b>${fmt(annee.net - Math.round(impot))} €</b></div>`;
 
     return apresImpot;
   }

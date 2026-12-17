@@ -73,7 +73,7 @@ L'estimation vaut pour une personne seule, sans enfant ni autre revenu.
 - **Sans versement libératoire :** le barème progressif s'applique au CA HT annuel diminué de l'abattement, puis la décote est déduite.
 - **Avec versement libératoire :** un taux fixe s'applique au CA HT.
 
-Avec les valeurs par défaut, l'impôt annuel est de 2 014 € sans versement libératoire et de 990 € avec. La page affiche toujours le montant de l'autre option, pour comparer.
+Avec les valeurs par défaut, l'impôt annuel est de 2 014 € sans versement libératoire et de 990 € avec. Basculez l'interrupteur pour comparer.
 
 Le barème utilisé est celui de 2026 (revenus de 2025). Le versement libératoire est réservé aux foyers dont le revenu fiscal de référence de l'avant-dernière année ne dépasse pas un plafond, fixé à 29 315 € par part pour une option en 2026. Le simulateur ne vérifie pas cette condition.
 
