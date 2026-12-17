@@ -1,0 +1,8 @@
+.git
+.assetignore
+.wrangler
+node_modules
+wrangler.jsonc
+tests
+README.md
+LICENSE
