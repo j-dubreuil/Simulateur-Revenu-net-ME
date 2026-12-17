@@ -111,7 +111,8 @@
         <label for="type">Nature d'activité</label>
         <select id="type">
           <option value="bnc" selected>Prestation BNC (libérale)</option>
-          <option value="bic">Prestation de services BIC</option>
+          <option value="bic">Prestation BIC artisanale</option>
+          <option value="bicCom">Prestation BIC commerciale</option>
           <option value="vente">Vente de marchandises</option>
         </select>
       </div>
@@ -134,14 +135,15 @@
           <option value="20" selected>20 %</option>
           <option value="10">10 %</option>
           <option value="5.5">5,5 %</option>
+          <option value="0">0 % (franchise)</option>
         </select>
       </div>
       <div class="field">
         <label for="acre">ACRE</label>
         <select id="acre">
           <option value="0" selected>Non</option>
-          <option value="0.5">Oui, −50 %</option>
-          <option value="0.25">Oui, −25 %</option>
+          <option value="0.5">−50 % (créée avant le 01/07/2026)</option>
+          <option value="0.25">−25 % (créée dès le 01/07/2026)</option>
         </select>
       </div>
       <div class="field">
@@ -153,6 +155,11 @@
         </select>
       </div>
     </div>
+    <p class="hint">
+      <b>TVA</b> : choisissez 0 % si vous êtes en franchise en base.
+      <b>ACRE</b> : si vous en bénéficiez, −50 % pour une entreprise créée avant le 1er juillet 2026, −25 % à partir de cette date.
+      <b>CFP</b> : 0,3 % pour les artisans, 0,1 % pour les commerçants, 0,2 % en libéral.
+    </p>
   </div>
 
   <div class="card">
@@ -178,8 +185,8 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
-  const cfpDefaults = { bnc: '0.2', bic: '0.3', vente: '0.1' };
-  const tauxByType = { bnc: '25.6', bic: '21.2', vente: '12.3' };
+  const cfpDefaults = { bnc: '0.2', bic: '0.3', bicCom: '0.1', vente: '0.1' };
+  const tauxByType = { bnc: '25.6', bic: '21.2', bicCom: '21.2', vente: '12.3' };
 
   const fmt = (n) =>
     n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });

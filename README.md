@@ -1,0 +1,87 @@
+# Simulateur de facturation micro-entreprise
+
+Entrez le montant TTC que vous facturez chaque mois : le simulateur affiche ce qu'il vous reste après TVA et cotisations sociales, avant impôt sur le revenu.
+
+L'application tient dans un seul fichier, `index.html`, en HTML, CSS et JavaScript natifs. Elle n'a aucune dépendance, et le calcul se fait entièrement dans le navigateur.
+
+## Utilisation
+
+```bash
+git clone https://github.com/j-dubreuil/Simulateur-Revenu-net-ME.git
+cd Simulateur-Revenu-net-ME
+```
+
+Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer ni à compiler.
+
+## Paramètres
+
+| Champ | Choix proposés | Par défaut |
+| --- | --- | --- |
+| Montant facturé | Montant mensuel TTC | 4 447 € |
+| Nature d'activité | Prestation BNC, prestation BIC artisanale ou commerciale, vente de marchandises | BNC |
+| Taux de cotisations | Voir ci-dessous | 25,6 % |
+| TVA | 20 %, 10 %, 5,5 %, 0 % (franchise en base) | 20 % |
+| ACRE | Non, −50 %, −25 % | Non |
+| CFP (formation professionnelle) | 0,1 %, 0,2 %, 0,3 % | 0,2 % |
+
+Changer la nature d'activité met à jour les taux de cotisations et de CFP :
+
+| Activité | Cotisations | CFP |
+| --- | --- | --- |
+| Prestation BNC (libérale) | 25,6 % | 0,2 % |
+| Prestation BIC artisanale | 21,2 % | 0,3 % |
+| Prestation BIC commerciale | 21,2 % | 0,1 % |
+| Vente de marchandises | 12,3 % | 0,1 % |
+
+Le taux de cotisations n'est modifiable qu'en BNC, notamment pour comparer avec 2024 (23,1 %), 2025 (24,6 %) ou le calendrier initialement prévu (26,1 %). La CFP reste modifiable dans tous les cas.
+
+Pour l'ACRE, la réduction est de 50 % pour une entreprise créée avant le 1er juillet 2026, et de 25 % à partir de cette date.
+
+## Calcul
+
+```text
+CA HT       = montant TTC / (1 + taux de TVA)
+TVA         = montant TTC − CA HT
+Taux total  = taux de cotisations × (1 − réduction ACRE) + CFP
+Cotisations = CA HT × taux total
+Revenu net  = CA HT − cotisations
+```
+
+La réduction ACRE ne s'applique pas à la CFP. Les montants annuels correspondent aux montants mensuels multipliés par 12.
+
+### Exemple avec les valeurs par défaut
+
+| | Par mois |
+| --- | ---: |
+| Montant facturé TTC | 4 447 € |
+| TVA à reverser | 741 € |
+| CA HT | 3 706 € |
+| Cotisations et CFP (25,8 %) | 956 € |
+| **Revenu net avant impôt** | **2 750 €** |
+
+## Limites
+
+Le simulateur ne prend pas en compte :
+
+- l'impôt sur le revenu, y compris le versement libératoire ;
+- la CFE ;
+- les charges professionnelles et la TVA déductible ;
+- les professions libérales relevant de la Cipav, dont le taux est différent ;
+- les activités mixtes et les plafonds de chiffre d'affaires.
+
+Les résultats sont une estimation et ne remplacent ni une déclaration Urssaf ni l'avis d'un expert-comptable.
+
+## Mettre à jour les taux
+
+Les taux sont écrits directement dans `index.html`, à deux endroits à modifier ensemble :
+
+- les listes `<select>` `taux`, `tva`, `acre` et `cfp`, pour les choix affichés ;
+- les constantes `tauxByType` et `cfpDefaults` du script, pour les valeurs appliquées à chaque activité.
+
+Chaque valeur de ces constantes doit exister dans la liste correspondante. Les taux par défaut sont ceux de 2026.
+
+Sources : [economie.gouv.fr](https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales), [Bpifrance Création](https://bpifrance-creation.fr/boiteaoutils/travailleurs-independants-cotisations-a-verser-debut-dactivite-regime-normal), [décret n° 2025-943](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000052211971).
+
+## Licence
+
+Projet distribué sous [licence MIT](LICENSE).
