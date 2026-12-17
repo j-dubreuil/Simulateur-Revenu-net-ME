@@ -50,6 +50,8 @@
   }
   .row { display: flex; gap: 14px; }
   .row > div { flex: 1; min-width: 0; }
+  .row .field:first-child label { margin-top: 14px; }
+  @media (max-width: 560px) { .row { display: block; } }
   .hint { font-size: .75rem; color: #64748b; margin: 8px 0 0; line-height: 1.5; }
 
   input#ttc { font-size: 1.3rem; font-weight: 700; padding: 14px; }
@@ -142,8 +144,8 @@
         <label for="acre">ACRE</label>
         <select id="acre">
           <option value="0" selected>Non</option>
-          <option value="0.5">−50 % (créée avant le 01/07/2026)</option>
-          <option value="0.25">−25 % (créée dès le 01/07/2026)</option>
+          <option value="0.5">−50 % (avant 07/2026)</option>
+          <option value="0.25">−25 % (dès 07/2026)</option>
         </select>
       </div>
       <div class="field">
