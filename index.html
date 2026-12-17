@@ -59,11 +59,9 @@
   .hint { font-size: .75rem; color: #64748b; margin: 8px 0 0; line-height: 1.5; }
 
   input#ttc { font-size: 1.3rem; font-weight: 700; padding: 14px; }
-  .ttc-wrap { position: relative; }
-  .ttc-wrap::after {
-    content: "€ TTC / mois"; position: absolute; right: 14px; top: 50%;
-    transform: translateY(-50%); color: #475569; font-size: .8rem; font-weight: 600;
-  }
+  .ttc-wrap { display: flex; align-items: center; gap: 12px; }
+  .ttc-wrap input { flex: 1; min-width: 0; }
+  .ttc-wrap span { flex: none; color: #475569; font-size: .85rem; font-weight: 600; }
 
   .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .stat {
@@ -145,7 +143,7 @@
     <h2>Votre facturation</h2>
     <div class="field">
       <label for="ttc">Montant facturé au client</label>
-      <div class="ttc-wrap"><input type="number" id="ttc" value="4500" min="0" step="10" /></div>
+      <div class="ttc-wrap"><input type="number" id="ttc" value="4500" min="0" step="10" aria-describedby="unite-ttc" /><span id="unite-ttc">€ TTC / mois</span></div>
     </div>
     <div class="row">
       <div class="field">
