@@ -94,7 +94,19 @@
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
-  .yearly div { display: flex; justify-content: space-between; margin-top: 6px; }
+  .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .yearly b { white-space: nowrap; }
+  .choix { border: 0; margin: 0; padding: 0; display: flex; gap: 10px; }
+  .choix legend { font-weight: 600; font-size: .85rem; margin-bottom: 8px; padding: 0; }
+  .choix label {
+    flex: 1; margin: 0; padding: 11px 12px; cursor: pointer; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    border: 1.5px solid #dbe2ea; border-radius: 10px; background: #fff;
+  }
+  .choix label:has(input:checked) { border-color: #4f46e5; background: #eef2ff; }
+  .choix label:focus-within { box-shadow: 0 0 0 3px rgba(99, 102, 241, .35); }
+  .choix input { accent-color: #4f46e5; margin: 0; }
+  #impot { margin-top: 18px; }
   .note {
     font-size: .72rem; color: #64748b; margin: 14px 0 0; line-height: 1.55;
     padding: 10px 12px; background: #f8fafc; border-radius: 8px;
@@ -183,11 +195,58 @@
     </div>
     <div class="yearly" id="yearly"></div>
     <p class="note">
-      Le revenu affiché est net <b>avant impôt sur le revenu</b> (barème après abattement de 34 % en BNC,
-      50 % en prestation BIC, 71 % en vente, ou versement libératoire optionnel de 2,2 %, 1,7 % ou 1 %).
-      Non inclus également : la CFE dès la 2ᵉ année, la taxe pour frais de chambre consulaire
-      (surtout pour les artisans : 0,48 % du CA en prestation, davantage en Alsace-Moselle) et vos charges professionnelles réelles.
+      Ce revenu est net <b>avant impôt sur le revenu</b>, estimé plus bas.
+      Non inclus : la CFE dès la 2ᵉ année et vos charges professionnelles réelles.
+      La taxe pour frais de chambre consulaire est comptée au taux hors Alsace-Moselle
+      (0,48 % en prestation artisanale, 0,044 % en prestation commerciale, 0,015 % en vente, aucune en libéral).
       Les cotisations sont calculées sur le CA encaissé. Taux de référence : Urssaf / Service Public, 2026.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Estimation de l'impôt sur le revenu</h2>
+    <fieldset class="choix">
+      <legend>Versement libératoire</legend>
+      <label><input type="radio" name="vl" value="non" checked />Sans</label>
+      <label><input type="radio" name="vl" value="oui" />Avec</label>
+    </fieldset>
+    <div class="row">
+      <div class="field">
+        <label for="situation">Situation</label>
+        <select id="situation">
+          <option value="seul" selected>Seul(e)</option>
+          <option value="isole">Parent isolé</option>
+          <option value="couple">Marié(e) ou pacsé(e)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="enfants">Enfants à charge</label>
+        <select id="enfants">
+          <option value="0" selected>0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="autres">Autres revenus imposables du foyer (€ par an)</label>
+      <input type="number" id="autres" value="0" min="0" step="100" aria-describedby="aide-autres" />
+      <p class="hint" id="aide-autres">Salaires après abattement de 10 %, pensions, revenus du conjoint… hors cette activité.</p>
+    </div>
+    <div id="impot">
+      <div class="result-grid" id="impot-resultats"></div>
+      <div class="yearly" id="impot-detail"></div>
+    </div>
+    <p class="note">
+      Estimation pour 12 mois identiques, avec le <b>barème 2026</b> (revenus de 2025), le dernier en vigueur :
+      celui des revenus de 2026 dépend de la loi de finances pour 2027.
+      Elle tient compte du quotient familial et de la décote, mais pas des réductions et crédits d'impôt.
+      L'impôt affiché est celui dû à cette activité, en plus de celui des autres revenus du foyer.
+      Le versement libératoire est réservé aux foyers dont le revenu fiscal de référence de l'avant-dernière année
+      ne dépasse pas un plafond : 29 315 € par part pour une option en 2026.
     </p>
   </div>
 </main>
@@ -200,17 +259,33 @@
   const cfpDefaults = { bnc: '0.2', bic: '0.3', bicCom: '0.1', vente: '0.1' };
   const tauxByType = { bnc: '25.6', bic: '21.2', bicCom: '21.2', vente: '12.3' };
 
+  // Abattement forfaitaire et taux du versement libératoire, en fractions du CA HT.
+  const fiscalByType = {
+    bnc: { abattement: 0.34, liberatoire: 0.022 },
+    bic: { abattement: 0.5, liberatoire: 0.017 },
+    bicCom: { abattement: 0.5, liberatoire: 0.017 },
+    vente: { abattement: 0.71, liberatoire: 0.01 },
+  };
+
+  // Taxe pour frais de chambre consulaire, en % du CA HT : CMA pour les artisans, CCI pour
+  // les commerçants, rien en libéral. Taux hors Alsace-Moselle.
+  const consulaireByType = { bnc: 0, bic: 0.48, bicCom: 0.044, vente: 0.015 };
+
+  /** Formate un taux en %, avec deux décimales au plus. */
+  const fmtTaux = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+
   /** Formate un montant en euros entiers ; l'arrondi ne concerne que l'affichage. */
   const fmt = (n) =>
     n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
+  // --- DÉBUT DES CALCULS : bloc sans accès à la page, chargé tel quel par les tests ---
+
   /**
    * Calcule les montants exacts, sans arrondi. Tous les taux sont des fractions (0.2 pour 20 %).
-   * Fonction pure, testée par tests/calcul.test.mjs.
    */
-  function calculer({ ttc, taux, cfp, tva, acre }) {
-    // L'ACRE réduit les cotisations sociales, mais pas la CFP.
-    const tauxTotal = taux * (1 - acre) + cfp;
+  function calculer({ ttc, taux, cfp, tva, acre, consulaire = 0 }) {
+    // L'ACRE réduit les cotisations sociales, mais ni la CFP ni la taxe consulaire.
+    const tauxTotal = taux * (1 - acre) + cfp + consulaire;
     // Les cotisations portent sur le CA hors taxes : la TVA collectée revient à l'État.
     const caHT = ttc / (1 + tva);
     const cotisations = caHT * tauxTotal;
@@ -229,21 +304,87 @@
     return { ttc: total, tva: euros(tva), caHT, cotisations: euros(cotisations), net: caHT - euros(cotisations) };
   }
 
+  // Barème 2026 (revenus de 2025), par part. À mettre à jour à chaque loi de finances.
+  const TRANCHES = [
+    { seuil: 181917, taux: 0.45 },
+    { seuil: 84577, taux: 0.41 },
+    { seuil: 29579, taux: 0.3 },
+    { seuil: 11600, taux: 0.11 },
+  ];
+  const PLAFOND_DEMI_PART = 1807;
+  const PLAFOND_PARENT_ISOLE = 4262; // part entière du premier enfant
+  const DECOTE = { seul: 897, couple: 1483, taux: 0.4525 };
+  const ABATTEMENT_MINIMUM = 305;
+
+  /** Applique le barème progressif à un revenu imposable, pour un nombre de parts donné. */
+  function bareme(revenu, parts) {
+    let reste = revenu / parts;
+    let impot = 0;
+    for (const { seuil, taux } of TRANCHES) {
+      if (reste > seuil) {
+        impot += (reste - seuil) * taux;
+        reste = seuil;
+      }
+    }
+    return impot * parts;
+  }
+
+  /** Impôt du foyer après plafonnement du quotient familial, avant décote. */
+  function impotBrut(revenu, situation, enfants) {
+    const base = situation === 'couple' ? 2 : 1;
+    // Une demi-part pour chacun des deux premiers enfants, une part entière à partir du troisième.
+    const demiParts = Math.min(enfants, 2) + Math.max(enfants - 2, 0) * 2;
+    // Le parent isolé reçoit une demi-part de plus, avec un plafond propre au premier enfant.
+    const isole = situation === 'isole' && enfants > 0;
+    const parts = base + (demiParts + (isole ? 1 : 0)) / 2;
+    const plafond = isole
+      ? PLAFOND_PARENT_ISOLE + (demiParts - 1) * PLAFOND_DEMI_PART
+      : demiParts * PLAFOND_DEMI_PART;
+    return Math.max(bareme(revenu, parts), bareme(revenu, base) - plafond);
+  }
+
+  /** Déduit la décote, qui réduit les petits impôts. */
+  function apresDecote(impot, situation) {
+    const forfait = situation === 'couple' ? DECOTE.couple : DECOTE.seul;
+    return Math.max(0, impot - Math.max(0, forfait - impot * DECOTE.taux));
+  }
+
+  /**
+   * Estime l'impôt annuel dû à l'activité, sans puis avec versement libératoire.
+   * C'est la différence entre l'impôt du foyer avec et sans cette activité.
+   */
+  function calculerImpot({ ca, abattement, liberatoire, autres, situation, enfants }) {
+    const imposable = Math.max(0, ca - Math.max(ca * abattement, ABATTEMENT_MINIMUM));
+    const total = imposable + autres;
+    const brutTotal = impotBrut(total, situation, enfants);
+    const autresSeuls = apresDecote(impotBrut(autres, situation, enfants), situation);
+    // Même libéré, le revenu de l'activité compte pour fixer le taux appliqué aux autres revenus.
+    const autresTauxEffectif = total > 0 ? apresDecote((brutTotal * autres) / total, situation) : 0;
+    return {
+      imposable,
+      sans: apresDecote(brutTotal, situation) - autresSeuls,
+      avec: ca * liberatoire + autresTauxEffectif - autresSeuls,
+    };
+  }
+
+  // --- FIN DES CALCULS ---
+
   /** Lit un champ numérique ; un champ vide ou un nombre négatif vaut 0. */
   const lire = (id) => Math.max(0, parseFloat($(id).value) || 0);
 
   let annonceTimer;
 
   /** Annonce le net aux lecteurs d'écran, après une pause pour ne pas parler à chaque touche. */
-  function annoncer(net) {
+  function annoncer({ net, apresImpot }) {
     clearTimeout(annonceTimer);
     annonceTimer = setTimeout(() => {
-      $('annonce').textContent = `Revenu net : ${fmt(net)} euros par mois`;
+      $('annonce').textContent = `Revenu net : ${fmt(net)} euros par mois, ${fmt(apresImpot)} euros après impôt`;
     }, 800);
   }
 
-  /** Recalcule les montants, réécrit #results, #bar et #yearly, et renvoie le net mensuel affiché. */
+  /** Recalcule tout, réécrit les zones de résultats et renvoie les deux nets mensuels affichés. */
   function compute() {
+    const type = $('type').value;
     const tauxTva = lire('tva');
     const exact = calculer({
       ttc: lire('ttc'),
@@ -251,6 +392,7 @@
       cfp: lire('cfp') / 100,
       tva: tauxTva / 100,
       acre: lire('acre'),
+      consulaire: consulaireByType[type] / 100,
     });
     const mois = arrondir(exact);
     const annee = arrondir(exact, 12);
@@ -268,11 +410,11 @@
       </div>
       <div class="stat red">
         <div class="val">${fmt(mois.cotisations)} €</div>
-        <div class="lbl">Cotisations Urssaf + CFP (${(exact.tauxTotal * 100).toFixed(1).replace('.', ',')} % du CA HT)</div>
+        <div class="lbl">${consulaireByType[type] ? 'Cotisations Urssaf, CFP et taxe consulaire' : 'Cotisations Urssaf + CFP'} (${fmtTaux(exact.tauxTotal * 100)} % du CA HT)</div>
       </div>
       <div class="stat amber">
         <div class="val">${fmt(mois.tva)} €</div>
-        <div class="lbl">TVA collectée à reverser à l'État (${String(tauxTva).replace('.', ',')} %)</div>
+        <div class="lbl">TVA collectée à reverser à l'État (${fmtTaux(tauxTva)} %)</div>
       </div>`;
 
     $('bar').innerHTML = `
@@ -286,7 +428,44 @@
       <div><span>TVA collectée à reverser (annuel)</span><b>${fmt(annee.tva)} €</b></div>
       <div><span>Revenu net annuel avant impôt</span><b>${fmt(annee.net)} €</b></div>`;
 
-    return mois.net;
+    return { net: mois.net, apresImpot: afficherImpot(exact, mois, annee, fiscalByType[type]) };
+  }
+
+  /** Affiche l'estimation de l'impôt et renvoie le net mensuel après impôt. */
+  function afficherImpot(exact, mois, annee, { abattement, liberatoire }) {
+    const avecVL = document.querySelector('input[name="vl"]:checked').value === 'oui';
+    const { imposable, sans, avec } = calculerImpot({
+      ca: exact.caHT * 12,
+      abattement,
+      liberatoire,
+      autres: lire('autres'),
+      situation: $('situation').value,
+      enfants: lire('enfants'),
+    });
+    const impot = avecVL ? avec : sans;
+    const impotMois = Math.round(impot / 12);
+    const apresImpot = mois.net - impotMois;
+
+    $('impot-resultats').innerHTML = `
+      <div class="stat red">
+        <div class="val">${fmt(impotMois)} €</div>
+        <div class="lbl">Impôt estimé par mois (${avecVL ? 'avec' : 'sans'} versement libératoire)</div>
+      </div>
+      <div class="stat green">
+        <div class="val">${fmt(apresImpot)} €</div>
+        <div class="lbl">Revenu net par mois après impôt</div>
+      </div>`;
+
+    const base = avecVL
+      ? `<div><span>Taux appliqué au CA HT</span><b>${fmtTaux(liberatoire * 100)} %</b></div>`
+      : `<div><span>Revenu imposable (abattement de ${fmtTaux(abattement * 100)} %)</span><b>${fmt(imposable)} €</b></div>`;
+    $('impot-detail').innerHTML = `
+      ${base}
+      <div><span>Impôt annuel estimé</span><b>${fmt(Math.round(impot))} €</b></div>
+      <div><span>Revenu net annuel après impôt</span><b>${fmt(annee.net - Math.round(impot))} €</b></div>
+      <div><span>Impôt annuel ${avecVL ? 'sans' : 'avec'} versement libératoire</span><b>${fmt(Math.round(avecVL ? sans : avec))} €</b></div>`;
+
+    return apresImpot;
   }
 
   /** Adapte le choix du taux : seul le BNC a plusieurs taux à comparer. */
@@ -299,8 +478,11 @@
     }
   }
 
-  ['ttc', 'taux', 'tva', 'acre', 'cfp'].forEach((id) => {
+  ['ttc', 'taux', 'tva', 'acre', 'cfp', 'situation', 'enfants', 'autres'].forEach((id) => {
     $(id).addEventListener('input', () => annoncer(compute()));
+  });
+  document.querySelectorAll('input[name="vl"]').forEach((radio) => {
+    radio.addEventListener('change', () => annoncer(compute()));
   });
 
   // Un changement d'activité remplace aussi une CFP choisie à la main.
