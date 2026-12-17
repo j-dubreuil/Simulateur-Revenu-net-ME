@@ -1,10 +1,14 @@
 # Simulateur de facturation micro-entreprise
 
+**[Ouvrir le simulateur en ligne](https://j-dubreuil.github.io/Simulateur-Revenu-net-ME/)**
+
 Entrez le montant TTC que vous facturez chaque mois : le simulateur affiche ce qu'il vous reste après TVA et cotisations sociales, avant impôt sur le revenu.
 
 L'application tient dans un seul fichier, `index.html`, en HTML, CSS et JavaScript natifs. Elle n'a aucune dépendance, et le calcul se fait entièrement dans le navigateur.
 
 ## Utilisation
+
+Le plus simple est d'utiliser la [version en ligne](https://j-dubreuil.github.io/Simulateur-Revenu-net-ME/). Pour une copie locale :
 
 ```bash
 git clone https://github.com/j-dubreuil/Simulateur-Revenu-net-ME.git
@@ -17,7 +21,7 @@ Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer ni à
 
 | Champ | Choix proposés | Par défaut |
 | --- | --- | --- |
-| Montant facturé | Montant mensuel TTC | 4 447 € |
+| Montant facturé | Montant mensuel TTC | 4 500 € |
 | Nature d'activité | Prestation BNC, prestation BIC artisanale ou commerciale, vente de marchandises | BNC |
 | Taux de cotisations | Voir ci-dessous | 25,6 % |
 | TVA | 20 %, 10 %, 5,5 %, 0 % (franchise en base) | 20 % |
@@ -53,11 +57,13 @@ La réduction ACRE ne s'applique pas à la CFP. Les montants annuels corresponde
 
 | | Par mois |
 | --- | ---: |
-| Montant facturé TTC | 4 447 € |
-| TVA à reverser | 741 € |
-| CA HT | 3 706 € |
-| Cotisations et CFP (25,8 %) | 956 € |
-| **Revenu net avant impôt** | **2 750 €** |
+| Montant facturé TTC | 4 500 € |
+| TVA à reverser | 750 € |
+| CA HT | 3 750 € |
+| Cotisations et CFP (25,8 %) | 968 € |
+| **Revenu net avant impôt** | **2 783 €** |
+
+Les montants sont arrondis à l'euro, comme dans le simulateur.
 
 ## Limites
 
