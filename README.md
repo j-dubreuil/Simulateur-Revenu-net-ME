@@ -27,10 +27,7 @@ Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer ni à
 | TVA | 20 %, 10 %, 5,5 %, 0 % (franchise en base) | 20 % |
 | ACRE | Non, −50 %, −25 % | Non |
 | CFP (formation professionnelle) | 0,1 %, 0,2 %, 0,3 % | 0,2 % |
-| Versement libératoire | Sans, avec | Sans |
-| Situation | Seul(e), parent isolé, marié(e) ou pacsé(e) | Seul(e) |
-| Enfants à charge | 0 à 5 | 0 |
-| Autres revenus imposables du foyer | Montant annuel, après abattement de 10 % pour les salaires | 0 € |
+| Versement libératoire | Interrupteur : sans ou avec | Sans |
 
 Changer la nature d'activité met à jour tous les taux :
 
@@ -71,10 +68,10 @@ Les montants sont arrondis à l'euro, comme dans le simulateur. Le net affiché 
 
 ## Estimation de l'impôt
 
-L'impôt affiché est celui dû à l'activité : l'impôt du foyer avec cette activité, moins son impôt sans elle.
+L'estimation vaut pour une personne seule, sans enfant ni autre revenu.
 
-- **Sans versement libératoire :** le CA HT annuel, diminué de l'abattement, s'ajoute aux autres revenus du foyer. Le barème progressif s'applique ensuite, avec le plafonnement du quotient familial et la décote.
-- **Avec versement libératoire :** un taux fixe s'applique au CA HT. Le revenu de l'activité compte quand même pour fixer le taux d'imposition des autres revenus du foyer.
+- **Sans versement libératoire :** le barème progressif s'applique au CA HT annuel diminué de l'abattement, puis la décote est déduite.
+- **Avec versement libératoire :** un taux fixe s'applique au CA HT.
 
 Avec les valeurs par défaut, l'impôt annuel est de 2 014 € sans versement libératoire et de 990 € avec. La page affiche toujours le montant de l'autre option, pour comparer.
 
@@ -84,7 +81,7 @@ Le barème utilisé est celui de 2026 (revenus de 2025). Le versement libératoi
 
 Le simulateur ne prend pas en compte :
 
-- les réductions et crédits d'impôt, la garde alternée et les demi-parts liées à une situation particulière (invalidité, ancien combattant…) ;
+- la situation du foyer pour l'impôt : couple, enfants, autres revenus, réductions et crédits d'impôt ;
 - la CFE ;
 - les taux de taxe consulaire propres à l'Alsace-Moselle et à la vente artisanale, ni l'exonération sous 5 000 € de CA ;
 - les charges professionnelles et la TVA déductible ;
@@ -100,7 +97,7 @@ Les taux sont écrits directement dans `index.html`, à deux endroits à modifie
 - les listes `<select>` `taux`, `tva`, `acre` et `cfp`, pour les choix affichés ;
 - les constantes `tauxByType` et `cfpDefaults` du script, pour les valeurs appliquées à chaque activité.
 
-Chaque valeur de ces constantes doit exister dans la liste correspondante. Les autres taux ne figurent que dans le script : `consulaireByType`, `fiscalByType`, puis `TRANCHES`, `PLAFOND_DEMI_PART`, `PLAFOND_PARENT_ISOLE` et `DECOTE` pour l'impôt. Pensez aussi à relire les notes affichées sous les résultats. Les taux par défaut sont ceux de 2026.
+Chaque valeur de ces constantes doit exister dans la liste correspondante. Les autres taux ne figurent que dans le script : `consulaireByType`, `fiscalByType`, puis `TRANCHES` et `DECOTE` pour l'impôt. Pensez aussi à relire les notes affichées sous les résultats. Les taux par défaut sont ceux de 2026.
 
 Sources : [economie.gouv.fr](https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales), [Bpifrance Création](https://bpifrance-creation.fr/boiteaoutils/travailleurs-independants-cotisations-a-verser-debut-dactivite-regime-normal), [décret n° 2025-943](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000052211971), [barème](https://www.service-public.gouv.fr/particuliers/vosdroits/F1419) et [calcul de l'impôt](https://www.justice.fr/fiche/impot-revenu-calcul-impot), [régimes micro](https://www.impots.gouv.fr/sites/default/files/media/3_Documentation/depliants/pro_fiche_regimes_reserves_aux_petites_entreprises_2026.pdf), [taxes consulaires](https://www.justice.fr/fiche/taxes-frais-chambre-consulaire-micro-entrepreneur).
 

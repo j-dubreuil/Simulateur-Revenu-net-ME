@@ -96,16 +96,26 @@
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
   .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
   .yearly b { white-space: nowrap; }
-  .choix { border: 0; margin: 0; padding: 0; display: flex; gap: 10px; }
-  .choix legend { font-weight: 600; font-size: .85rem; margin-bottom: 8px; padding: 0; }
-  .choix label {
-    flex: 1; margin: 0; padding: 11px 12px; cursor: pointer; font-weight: 500;
-    display: flex; align-items: center; gap: 8px;
-    border: 1.5px solid #dbe2ea; border-radius: 10px; background: #fff;
+  .bascule {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0; font-size: .95rem; cursor: pointer;
   }
-  .choix label:has(input:checked) { border-color: #4f46e5; background: #eef2ff; }
-  .choix label:focus-within { box-shadow: 0 0 0 3px rgba(99, 102, 241, .35); }
-  .choix input { accent-color: #4f46e5; margin: 0; }
+  .bascule input {
+    appearance: none; flex: none; position: relative; margin: 0; cursor: pointer;
+    width: 52px; height: 30px; border-radius: 15px; background: #64748b; transition: background .15s;
+  }
+  .bascule input::before {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+    border-radius: 50%; background: #fff; transition: transform .15s;
+  }
+  .bascule input:checked { background: #4f46e5; }
+  .bascule input:checked::before { transform: translateX(22px); }
+  .bascule input:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  /* En contraste élevé forcé, le navigateur efface les fonds : on rend la case d'origine. */
+  @media (forced-colors: active) {
+    .bascule input { appearance: auto; width: 24px; height: 24px; }
+    .bascule input::before { content: none; }
+  }
   #impot { margin-top: 18px; }
   .note {
     font-size: .72rem; color: #64748b; margin: 14px 0 0; line-height: 1.55;
@@ -205,46 +215,18 @@
 
   <div class="card">
     <h2>Estimation de l'impôt sur le revenu</h2>
-    <fieldset class="choix">
-      <legend>Versement libératoire</legend>
-      <label><input type="radio" name="vl" value="non" checked />Sans</label>
-      <label><input type="radio" name="vl" value="oui" />Avec</label>
-    </fieldset>
-    <div class="row">
-      <div class="field">
-        <label for="situation">Situation</label>
-        <select id="situation">
-          <option value="seul" selected>Seul(e)</option>
-          <option value="isole">Parent isolé</option>
-          <option value="couple">Marié(e) ou pacsé(e)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="enfants">Enfants à charge</label>
-        <select id="enfants">
-          <option value="0" selected>0</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <label for="autres">Autres revenus imposables du foyer (€ par an)</label>
-      <input type="number" id="autres" value="0" min="0" step="100" aria-describedby="aide-autres" />
-      <p class="hint" id="aide-autres">Salaires après abattement de 10 %, pensions, revenus du conjoint… hors cette activité.</p>
-    </div>
+    <label class="bascule" for="vl">
+      Versement libératoire
+      <input type="checkbox" role="switch" id="vl" />
+    </label>
     <div id="impot">
       <div class="result-grid" id="impot-resultats"></div>
       <div class="yearly" id="impot-detail"></div>
     </div>
     <p class="note">
-      Estimation pour 12 mois identiques, avec le <b>barème 2026</b> (revenus de 2025), le dernier en vigueur :
-      celui des revenus de 2026 dépend de la loi de finances pour 2027.
-      Elle tient compte du quotient familial et de la décote, mais pas des réductions et crédits d'impôt.
-      L'impôt affiché est celui dû à cette activité, en plus de celui des autres revenus du foyer.
+      Estimation pour une <b>personne seule, sans enfant ni autre revenu</b>, et 12 mois identiques.
+      Elle utilise le barème 2026 (revenus de 2025), le dernier en vigueur : celui des revenus de 2026
+      dépend de la loi de finances pour 2027. La décote est prise en compte, pas les réductions ni les crédits d'impôt.
       Le versement libératoire est réservé aux foyers dont le revenu fiscal de référence de l'avant-dernière année
       ne dépasse pas un plafond : 29 315 € par part pour une option en 2026.
     </p>
@@ -304,21 +286,19 @@
     return { ttc: total, tva: euros(tva), caHT, cotisations: euros(cotisations), net: caHT - euros(cotisations) };
   }
 
-  // Barème 2026 (revenus de 2025), par part. À mettre à jour à chaque loi de finances.
+  // Barème 2026 (revenus de 2025), pour une part. À mettre à jour à chaque loi de finances.
   const TRANCHES = [
     { seuil: 181917, taux: 0.45 },
     { seuil: 84577, taux: 0.41 },
     { seuil: 29579, taux: 0.3 },
     { seuil: 11600, taux: 0.11 },
   ];
-  const PLAFOND_DEMI_PART = 1807;
-  const PLAFOND_PARENT_ISOLE = 4262; // part entière du premier enfant
-  const DECOTE = { seul: 897, couple: 1483, taux: 0.4525 };
+  const DECOTE = { forfait: 897, taux: 0.4525 }; // personne seule
   const ABATTEMENT_MINIMUM = 305;
 
-  /** Applique le barème progressif à un revenu imposable, pour un nombre de parts donné. */
-  function bareme(revenu, parts) {
-    let reste = revenu / parts;
+  /** Impôt d'une personne seule selon le barème progressif, après décote. */
+  function bareme(revenu) {
+    let reste = revenu;
     let impot = 0;
     for (const { seuil, taux } of TRANCHES) {
       if (reste > seuil) {
@@ -326,45 +306,15 @@
         reste = seuil;
       }
     }
-    return impot * parts;
+    // La décote réduit les petits impôts, sans jamais les rendre négatifs.
+    const decote = Math.max(0, DECOTE.forfait - impot * DECOTE.taux);
+    return Math.max(0, impot - decote);
   }
 
-  /** Impôt du foyer après plafonnement du quotient familial, avant décote. */
-  function impotBrut(revenu, situation, enfants) {
-    const base = situation === 'couple' ? 2 : 1;
-    // Une demi-part pour chacun des deux premiers enfants, une part entière à partir du troisième.
-    const demiParts = Math.min(enfants, 2) + Math.max(enfants - 2, 0) * 2;
-    // Le parent isolé reçoit une demi-part de plus, avec un plafond propre au premier enfant.
-    const isole = situation === 'isole' && enfants > 0;
-    const parts = base + (demiParts + (isole ? 1 : 0)) / 2;
-    const plafond = isole
-      ? PLAFOND_PARENT_ISOLE + (demiParts - 1) * PLAFOND_DEMI_PART
-      : demiParts * PLAFOND_DEMI_PART;
-    return Math.max(bareme(revenu, parts), bareme(revenu, base) - plafond);
-  }
-
-  /** Déduit la décote, qui réduit les petits impôts. */
-  function apresDecote(impot, situation) {
-    const forfait = situation === 'couple' ? DECOTE.couple : DECOTE.seul;
-    return Math.max(0, impot - Math.max(0, forfait - impot * DECOTE.taux));
-  }
-
-  /**
-   * Estime l'impôt annuel dû à l'activité, sans puis avec versement libératoire.
-   * C'est la différence entre l'impôt du foyer avec et sans cette activité.
-   */
-  function calculerImpot({ ca, abattement, liberatoire, autres, situation, enfants }) {
+  /** Estime l'impôt annuel d'une personne seule sans autre revenu, sans et avec versement libératoire. */
+  function calculerImpot({ ca, abattement, liberatoire }) {
     const imposable = Math.max(0, ca - Math.max(ca * abattement, ABATTEMENT_MINIMUM));
-    const total = imposable + autres;
-    const brutTotal = impotBrut(total, situation, enfants);
-    const autresSeuls = apresDecote(impotBrut(autres, situation, enfants), situation);
-    // Même libéré, le revenu de l'activité compte pour fixer le taux appliqué aux autres revenus.
-    const autresTauxEffectif = total > 0 ? apresDecote((brutTotal * autres) / total, situation) : 0;
-    return {
-      imposable,
-      sans: apresDecote(brutTotal, situation) - autresSeuls,
-      avec: ca * liberatoire + autresTauxEffectif - autresSeuls,
-    };
+    return { imposable, sans: bareme(imposable), avec: ca * liberatoire };
   }
 
   // --- FIN DES CALCULS ---
@@ -433,15 +383,8 @@
 
   /** Affiche l'estimation de l'impôt et renvoie le net mensuel après impôt. */
   function afficherImpot(exact, mois, annee, { abattement, liberatoire }) {
-    const avecVL = document.querySelector('input[name="vl"]:checked').value === 'oui';
-    const { imposable, sans, avec } = calculerImpot({
-      ca: exact.caHT * 12,
-      abattement,
-      liberatoire,
-      autres: lire('autres'),
-      situation: $('situation').value,
-      enfants: lire('enfants'),
-    });
+    const avecVL = $('vl').checked;
+    const { imposable, sans, avec } = calculerImpot({ ca: exact.caHT * 12, abattement, liberatoire });
     const impot = avecVL ? avec : sans;
     const impotMois = Math.round(impot / 12);
     const apresImpot = mois.net - impotMois;
@@ -478,11 +421,8 @@
     }
   }
 
-  ['ttc', 'taux', 'tva', 'acre', 'cfp', 'situation', 'enfants', 'autres'].forEach((id) => {
+  ['ttc', 'taux', 'tva', 'acre', 'cfp', 'vl'].forEach((id) => {
     $(id).addEventListener('input', () => annoncer(compute()));
-  });
-  document.querySelectorAll('input[name="vl"]').forEach((radio) => {
-    radio.addEventListener('change', () => annoncer(compute()));
   });
 
   // Un changement d'activité remplace aussi une CFP choisie à la main.
