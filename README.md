@@ -37,7 +37,7 @@ Changer la nature d'activité met à jour les taux de cotisations et de CFP :
 | Prestation BIC commerciale | 21,2 % | 0,1 % |
 | Vente de marchandises | 12,3 % | 0,1 % |
 
-Le taux de cotisations n'est modifiable qu'en BNC, notamment pour comparer avec 2024 (23,1 %), 2025 (24,6 %) ou le calendrier initialement prévu (26,1 %). La CFP reste modifiable dans tous les cas.
+Le taux de cotisations n'est modifiable qu'en BNC, notamment pour comparer avec le second semestre 2024 (23,1 %), 2025 (24,6 %) ou le calendrier initialement prévu (26,1 %). La CFP reste modifiable dans tous les cas.
 
 Pour l'ACRE, la réduction est de 50 % pour une entreprise créée avant le 1er juillet 2026, et de 25 % à partir de cette date.
 
@@ -61,9 +61,9 @@ La réduction ACRE ne s'applique pas à la CFP. Les montants annuels corresponde
 | TVA à reverser | 750 € |
 | CA HT | 3 750 € |
 | Cotisations et CFP (25,8 %) | 968 € |
-| **Revenu net avant impôt** | **2 783 €** |
+| **Revenu net avant impôt** | **2 782 €** |
 
-Les montants sont arrondis à l'euro, comme dans le simulateur.
+Les montants sont arrondis à l'euro, comme dans le simulateur. Le net affiché est obtenu par différence, pour que le total corresponde au montant TTC.
 
 ## Limites
 
@@ -71,6 +71,7 @@ Le simulateur ne prend pas en compte :
 
 - l'impôt sur le revenu, y compris le versement libératoire ;
 - la CFE ;
+- la taxe pour frais de chambre consulaire, due par les artisans et les commerçants (0,48 % du CA pour une prestation artisanale hors Alsace-Moselle) ;
 - les charges professionnelles et la TVA déductible ;
 - les professions libérales relevant de la Cipav, dont le taux est différent ;
 - les activités mixtes et les plafonds de chiffre d'affaires.
@@ -87,6 +88,14 @@ Les taux sont écrits directement dans `index.html`, à deux endroits à modifie
 Chaque valeur de ces constantes doit exister dans la liste correspondante. Les taux par défaut sont ceux de 2026.
 
 Sources : [economie.gouv.fr](https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales), [Bpifrance Création](https://bpifrance-creation.fr/boiteaoutils/travailleurs-independants-cotisations-a-verser-debut-dactivite-regime-normal), [décret n° 2025-943](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000052211971).
+
+## Tests
+
+Les formules sont testées avec Node.js 20 ou plus récent, sans dépendance à installer :
+
+```bash
+node --test tests/calcul.test.mjs
+```
 
 ## Licence
 

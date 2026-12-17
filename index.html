@@ -18,14 +18,14 @@
   main { max-width: 680px; margin: 0 auto; }
 
   header {
-    background: linear-gradient(120deg, #4f46e5, #0ea5e9);
+    background: linear-gradient(120deg, #4f46e5, #0369a1);
     color: #fff; border-radius: 0 0 20px 20px;
     padding: 28px 20px 24px; text-align: center;
     margin: 0 -16px 24px;
     box-shadow: 0 8px 24px rgba(79, 70, 229, .25);
   }
   header h1 { font-size: 1.5rem; margin: 0 0 6px; letter-spacing: -.02em; }
-  header p { margin: 0; opacity: .85; font-size: .92rem; }
+  header p { margin: 0; font-size: .92rem; }
 
   .card {
     background: rgba(255,255,255,.9); backdrop-filter: blur(4px);
@@ -35,7 +35,7 @@
   }
   .card h2 {
     font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
-    color: #6366f1; margin: 0 0 16px;
+    color: #4f46e5; margin: 0 0 16px;
   }
 
   label { display: block; font-weight: 600; font-size: .85rem; margin: 14px 0 6px; }
@@ -58,7 +58,7 @@
   .ttc-wrap { position: relative; }
   .ttc-wrap::after {
     content: "€ TTC / mois"; position: absolute; right: 14px; top: 50%;
-    transform: translateY(-50%); color: #94a3b8; font-size: .8rem; font-weight: 600;
+    transform: translateY(-50%); color: #475569; font-size: .8rem; font-weight: 600;
   }
 
   .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -67,7 +67,7 @@
     background: #f8fafc; border: 1px solid #e2e8f0;
   }
   .stat .val { font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; }
-  .stat .lbl { font-size: .72rem; color: #64748b; margin-top: 3px; line-height: 1.35; }
+  .stat .lbl { font-size: .72rem; color: #475569; margin-top: 3px; line-height: 1.35; }
   .stat.green { background: #ecfdf5; border-color: #a7f3d0; }
   .stat.green .val { color: #059669; }
   .stat.blue { background: #eff6ff; border-color: #bfdbfe; }
@@ -76,6 +76,11 @@
   .stat.red .val { color: #dc2626; }
   .stat.amber { background: #fffbeb; border-color: #fde68a; }
   .stat.amber .val { color: #b45309; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
 
   .bar-wrap { margin-top: 18px; }
   .bar {
@@ -119,14 +124,14 @@
         </select>
       </div>
       <div class="field">
-        <label for="taux">Taux de cotisations (BNC)</label>
+        <label for="taux">Taux de cotisations</label>
         <select id="taux">
           <option value="25.6" selected>25,6 % (décret 2025-943)</option>
           <option value="26.1">26,1 % (calendrier initial)</option>
           <option value="24.6">24,6 % (taux 2025)</option>
-          <option value="23.1">23,1 % (taux 2024)</option>
-          <option value="21.2">21,2 % (BIC)</option>
-          <option value="12.3">12,3 % (vente)</option>
+          <option value="23.1">23,1 % (2ᵉ semestre 2024)</option>
+          <option value="21.2" data-hors-bnc>21,2 % (BIC)</option>
+          <option value="12.3" data-hors-bnc>12,3 % (vente)</option>
         </select>
       </div>
     </div>
@@ -167,6 +172,7 @@
   <div class="card">
     <h2>Votre revenu</h2>
     <div class="result-grid" id="results"></div>
+    <p class="sr-only" id="annonce" role="status"></p>
     <div class="bar-wrap">
       <div class="bar" id="bar"></div>
       <div class="legend">
@@ -178,8 +184,9 @@
     <div class="yearly" id="yearly"></div>
     <p class="note">
       Le revenu affiché est net <b>avant impôt sur le revenu</b> (barème après abattement de 34 % en BNC,
-      50 % en BIC, ou versement libératoire optionnel de 2,2 % / 1,7 %).
-      Non inclus également : la CFE dès la 2ᵉ année et vos charges professionnelles réelles.
+      50 % en prestation BIC, 71 % en vente, ou versement libératoire optionnel de 2,2 %, 1,7 % ou 1 %).
+      Non inclus également : la CFE dès la 2ᵉ année, la taxe pour frais de chambre consulaire
+      (surtout pour les artisans : 0,48 % du CA en prestation, davantage en Alsace-Moselle) et vos charges professionnelles réelles.
       Les cotisations sont calculées sur le CA encaissé. Taux de référence : Urssaf / Service Public, 2026.
     </p>
   </div>
@@ -187,70 +194,126 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
+  // Taux 2026, en pourcentage du CA HT. Chaque valeur doit exister à l'identique
+  // dans le <select> correspondant : sinon le champ se vide et le taux vaut 0, sans erreur.
+  // bic = prestation artisanale, bicCom = prestation commerciale (seule la CFP diffère).
   const cfpDefaults = { bnc: '0.2', bic: '0.3', bicCom: '0.1', vente: '0.1' };
   const tauxByType = { bnc: '25.6', bic: '21.2', bicCom: '21.2', vente: '12.3' };
 
+  /** Formate un montant en euros entiers ; l'arrondi ne concerne que l'affichage. */
   const fmt = (n) =>
     n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
-  function compute() {
-    const ttc = parseFloat($('ttc').value) || 0;
-    const type = $('type').value;
-    const taux = (parseFloat($('taux').value) || 0) / 100;
-    const cfp = (parseFloat($('cfp').value) || 0) / 100;
-    const tva = parseFloat($('tva').value) || 0;
-    const acre = parseFloat($('acre').value) || 0;
-
+  /**
+   * Calcule les montants exacts, sans arrondi. Tous les taux sont des fractions (0.2 pour 20 %).
+   * Fonction pure, testée par tests/calcul.test.mjs.
+   */
+  function calculer({ ttc, taux, cfp, tva, acre }) {
+    // L'ACRE réduit les cotisations sociales, mais pas la CFP.
     const tauxTotal = taux * (1 - acre) + cfp;
-    const caHT = ttc / (1 + tva / 100);
-    const tvaMontant = ttc - caHT;
+    // Les cotisations portent sur le CA hors taxes : la TVA collectée revient à l'État.
+    const caHT = ttc / (1 + tva);
     const cotisations = caHT * tauxTotal;
-    const net = caHT - cotisations;
-    const pct = ttc > 0 ? (x) => (x / ttc) * 100 : () => 0;
+    return { ttc, caHT, tva: ttc - caHT, cotisations, net: caHT - cotisations, tauxTotal };
+  }
+
+  /**
+   * Arrondit à l'euro pour l'affichage. Le CA HT et le net sont obtenus par différence,
+   * pour que net + cotisations + TVA redonne toujours le montant TTC affiché.
+   */
+  function arrondir({ ttc, tva, cotisations }, mois = 1) {
+    // Le passage par les centimes évite qu'un 967,5 stocké 967,4999… soit arrondi vers le bas.
+    const euros = (n) => Math.round(Math.round(n * mois * 100) / 100);
+    const total = euros(ttc);
+    const caHT = total - euros(tva);
+    return { ttc: total, tva: euros(tva), caHT, cotisations: euros(cotisations), net: caHT - euros(cotisations) };
+  }
+
+  /** Lit un champ numérique ; un champ vide ou un nombre négatif vaut 0. */
+  const lire = (id) => Math.max(0, parseFloat($(id).value) || 0);
+
+  let annonceTimer;
+
+  /** Annonce le net aux lecteurs d'écran, après une pause pour ne pas parler à chaque touche. */
+  function annoncer(net) {
+    clearTimeout(annonceTimer);
+    annonceTimer = setTimeout(() => {
+      $('annonce').textContent = `Revenu net : ${fmt(net)} euros par mois`;
+    }, 800);
+  }
+
+  /** Recalcule les montants, réécrit #results, #bar et #yearly, et renvoie le net mensuel affiché. */
+  function compute() {
+    const tauxTva = lire('tva');
+    const exact = calculer({
+      ttc: lire('ttc'),
+      taux: lire('taux') / 100,
+      cfp: lire('cfp') / 100,
+      tva: tauxTva / 100,
+      acre: lire('acre'),
+    });
+    const mois = arrondir(exact);
+    const annee = arrondir(exact, 12);
+    // Part du TTC, pour la largeur des barres ; 0 si le montant est nul.
+    const pct = (x) => (exact.ttc > 0 ? (x / exact.ttc) * 100 : 0);
 
     $('results').innerHTML = `
       <div class="stat green">
-        <div class="val">${fmt(net)} €</div>
+        <div class="val">${fmt(mois.net)} €</div>
         <div class="lbl">Revenu net par mois (avant impôt sur le revenu)</div>
       </div>
       <div class="stat blue">
-        <div class="val">${fmt(caHT)} €</div>
+        <div class="val">${fmt(mois.caHT)} €</div>
         <div class="lbl">Chiffre d'affaires HT (base de calcul des cotisations)</div>
       </div>
       <div class="stat red">
-        <div class="val">${fmt(cotisations)} €</div>
-        <div class="lbl">Cotisations Urssaf + CFP (${(tauxTotal * 100).toFixed(1).replace('.', ',')} % du CA HT)</div>
+        <div class="val">${fmt(mois.cotisations)} €</div>
+        <div class="lbl">Cotisations Urssaf + CFP (${(exact.tauxTotal * 100).toFixed(1).replace('.', ',')} % du CA HT)</div>
       </div>
       <div class="stat amber">
-        <div class="val">${fmt(tvaMontant)} €</div>
-        <div class="lbl">TVA collectée à reverser à l'État (${tva} %)</div>
+        <div class="val">${fmt(mois.tva)} €</div>
+        <div class="lbl">TVA collectée à reverser à l'État (${String(tauxTva).replace('.', ',')} %)</div>
       </div>`;
 
     $('bar').innerHTML = `
-      <div class="net" style="width:${pct(net)}%"></div>
-      <div class="cotis" style="width:${pct(cotisations)}%"></div>
-      <div class="tva" style="width:${pct(tvaMontant)}%"></div>`;
+      <div class="net" style="width:${pct(exact.net)}%"></div>
+      <div class="cotis" style="width:${pct(exact.cotisations)}%"></div>
+      <div class="tva" style="width:${pct(exact.tva)}%"></div>`;
 
     $('yearly').innerHTML = `
-      <div><span>Chiffre d'affaires annuel TTC facturé</span><b>${fmt(ttc * 12)} €</b></div>
-      <div><span>Cotisations annuelles</span><b>${fmt(cotisations * 12)} €</b></div>
-      <div><span>TVA collectée à reverser (annuel)</span><b>${fmt(tvaMontant * 12)} €</b></div>
-      <div><span>Revenu net annuel avant impôt</span><b>${fmt(net * 12)} €</b></div>`;
+      <div><span>Chiffre d'affaires annuel TTC facturé</span><b>${fmt(annee.ttc)} €</b></div>
+      <div><span>Cotisations annuelles</span><b>${fmt(annee.cotisations)} €</b></div>
+      <div><span>TVA collectée à reverser (annuel)</span><b>${fmt(annee.tva)} €</b></div>
+      <div><span>Revenu net annuel avant impôt</span><b>${fmt(annee.net)} €</b></div>`;
+
+    return mois.net;
   }
 
-  ['ttc', 'type', 'taux', 'tva', 'acre', 'cfp'].forEach((id) => {
-    $(id).addEventListener('input', compute);
-    $(id).addEventListener('change', compute);
+  /** Adapte le choix du taux : seul le BNC a plusieurs taux à comparer. */
+  function verrouillerTaux() {
+    const bnc = $('type').value === 'bnc';
+    $('taux').disabled = !bnc;
+    // Les taux BIC et vente ne doivent pas pouvoir être choisis en BNC.
+    for (const option of $('taux').options) {
+      option.disabled = bnc && 'horsBnc' in option.dataset;
+    }
+  }
+
+  ['ttc', 'taux', 'tva', 'acre', 'cfp'].forEach((id) => {
+    $(id).addEventListener('input', () => annoncer(compute()));
   });
 
+  // Un changement d'activité remplace aussi une CFP choisie à la main.
   $('type').addEventListener('change', () => {
     const t = $('type').value;
     $('cfp').value = cfpDefaults[t];
-    $('taux').disabled = t !== 'bnc';
     $('taux').value = tauxByType[t];
-    compute();
+    verrouillerTaux();
+    annoncer(compute());
   });
 
+  // Au chargement, le navigateur a pu restaurer une activité autre que BNC.
+  verrouillerTaux();
   compute();
 </script>
 </body>
