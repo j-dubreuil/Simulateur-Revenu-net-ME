@@ -88,7 +88,8 @@
 
   .bar-wrap { margin-top: 18px; }
   .bar {
-    display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; font-size: 0;
+    display: flex; gap: 2px; height: 20px; border-radius: 10px; overflow: hidden; font-size: 0;
+    border: 1px solid #94a3b8;
   }
   .bar [style="width:0%"] { display: none; }
   .net { background: var(--net-bord); }
@@ -101,6 +102,12 @@
   .yearly { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e2e8f0; font-size: .85rem; color: #334155; }
   .yearly div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
   .yearly b { white-space: nowrap; }
+  .yearly .total {
+    align-items: center; margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+    background: var(--net-fond); border: 1px solid var(--net-bord);
+    color: #0f172a; font-weight: 600;
+  }
+  .yearly .total b { font-size: 1.05rem; font-weight: 800; color: #047857; }
   .bascule {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     margin: 0; font-size: .95rem; cursor: pointer;
@@ -381,7 +388,7 @@
       <div><span>Chiffre d'affaires annuel TTC facturé</span><b>${fmt(annee.ttc)} €</b></div>
       <div><span>Cotisations annuelles</span><b>${fmt(annee.cotisations)} €</b></div>
       <div><span>TVA collectée à reverser (annuel)</span><b>${fmt(annee.tva)} €</b></div>
-      <div><span>Revenu net annuel avant impôt</span><b>${fmt(annee.net)} €</b></div>`;
+      <div class="total"><span>Revenu net annuel avant impôt</span><b>${fmt(annee.net)} €</b></div>`;
 
     return { net: mois.net, apresImpot: afficherImpot(exact, mois, annee, fiscalByType[type]) };
   }
@@ -410,7 +417,7 @@
     $('impot-detail').innerHTML = `
       ${base}
       <div><span>Impôt annuel ${avecVL ? 'avec' : 'sans'} versement libératoire</span><b>${fmt(Math.round(impot))} €</b></div>
-      <div><span>Revenu net annuel après impôt</span><b>${fmt(annee.net - Math.round(impot))} €</b></div>`;
+      <div class="total"><span>Revenu net annuel après impôt</span><b>${fmt(annee.net - Math.round(impot))} €</b></div>`;
 
     return apresImpot;
   }
